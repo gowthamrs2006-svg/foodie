@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Invite Friend - EAT BATTLE</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body class="invite-page">
+    <div class="container">
+        <header>
+            <h1>Invite Friend</h1>
+        </header>
+
+        <main>
+            <div class="invite-options">
+                <div id="showQRSection" class="card">
+                    <h2>Show QR Code</h2>
+                    <p>Friend scans this to join</p>
+                    <button id="btnShowQR" class="btn-secondary">Generate QR</button>
+                    <div id="qrContainer" class="qr-container hidden">
+                        <canvas id="qrCanvas"></canvas>
+                        <p id="roomCodeText" class="room-code"></p>
+                        <p class="status">Waiting for Friend...</p>
+                    </div>
+                </div>
+
+                <div class="divider">OR</div>
+
+                <div id="scanQRSection" class="card">
+                    <h2>Scan QR Code</h2>
+                    <p>Scan your friend's code</p>
+                    <button id="btnScanQR" class="btn-secondary">Open Camera</button>
+                    <div id="cameraContainer" class="camera-container hidden">
+                        <video id="scanVideo" width="100%"></video>
+                        <canvas id="scanCanvas" class="hidden"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="actions">
+            <button onclick="window.location.href='/'" class="btn-text">Back</button>
+        </div>
+    </div>
+
+    <!-- We need a QR lib on client side or we use server. Let's use a CDN for easy QR gen and scan -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const btnShowQR = document.getElementById('btnShowQR');
+        const qrContainer = document.getElementById('qrContainer');
+        const qrCanvas = document.getElementById('qrCanvas');
+        const roomCodeText = document.getElementById('roomCodeText');
+
+        const btnScanQR = document.getElementById('btnScanQR');
+        const cameraContainer = document.getElementById('cameraContainer');
+        const scanVideo = document.getElementById('scanVideo');
+
+        btnShowQR.addEventListener('click', async () => {
+            const resp = await fetch('/create-room', { method: 'POST' });
+            const { roomId } = await resp.json();
+
+            const joinUrl = `${window.location.origin}/join/${roomId}`;
+            QRCode.toCanvas(qrCanvas, joinUrl, { width: 200, margin: 2 }, (error) => {
+                if (error) console.error(error);
+                qrContainer.classList.remove('hidden');
+                btnShowQR.classList.add('hidden');
+                roomCodeText.innerText = `Room: ${roomId}`;
+
+                // Join the room as player 1
+                socket.emit('joinRoom', roomId);
+            });
+        });
+
+        socket.on('startGame', () => {
+            window.location.href = `/join/${socket.roomId || roomCodeText.innerText.split(': ')[1]}`;
+        });
+
+        // Scan Logic
+        let scanning = false;
+        btnScanQR.addEventListener('click', async () => {
+            cameraContainer.classList.remove('hidden');
+            btnScanQR.classList.add('hidden');
+
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+            scanVideo.srcObject = stream;
+            scanVideo.setAttribute("playsinline", true);
+            scanVideo.play();
+            scanning = true;
+            requestAnimationFrame(tick);
+        });
+
+        function tick() {
+            if (scanVideo.readyState === scanVideo.HAVE_ENOUGH_DATA && scanning) {
+                const canvasElement = document.getElementById("scanCanvas");
+                const canvas = canvasElement.getContext("2d");
+                canvasElement.height = scanVideo.videoHeight;
+                canvasElement.width = scanVideo.videoWidth;
+                canvas.drawImage(scanVideo, 0, 0, canvasElement.width, canvasElement.height);
+                const imageData = canvas.getImageData(0, 0, canvasElement.width, canvasElement.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                    inversionAttempts: "dontInvert",
+                });
+                if (code) {
+                    console.log("Found QR code", code.data);
+                    scanning = false;
+                    window.location.href = code.data;
+                    return;
+                }
+            }
+            if (scanning) requestAnimationFrame(tick);
+        }
+    </script>
+</body>
+
+</html>

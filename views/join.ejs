@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Joining Battle - EAT BATTLE</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body class="join-page">
+    <div class="container">
+        <% if (locals.error) { %>
+            <div class="error-container">
+                <h1>Oops!</h1>
+                <p class="error-msg">
+                    <%= error %>
+                </p>
+                <button onclick="window.location.href='/'" class="btn-primary">Go Home</button>
+            </div>
+            <% } else { %>
+                <div class="loading-container" id="gameUI">
+                    <header>
+                        <h1 id="statusTitle">Connecting...</h1>
+                        <p id="statusSub">Preparing the table</p>
+                    </header>
+
+                    <div id="selectionScreen" class="hidden">
+                        <h2>Pick Your Poison</h2>
+                        <div class="food-options">
+                            <div class="food-item" data-food="pizza">🍕 <span>Pizza</span></div>
+                            <div class="food-item" data-food="burger">🍔 <span>Burger</span></div>
+                            <div class="food-item" data-food="donut">🍩 <span>Donut</span></div>
+                        </div>
+                    </div>
+
+                    <div id="battleScreen" class="hidden">
+                        <div class="opponent-progress">
+                            <span>Opponent:</span>
+                            <div class="progress-bar">
+                                <div id="oppBar" style="width: 100%"></div>
+                            </div>
+                            <span id="oppPercent">100%</span>
+                        </div>
+
+                        <div class="game-area">
+                            <div class="camera-overlay">
+                                <video id="video" autoplay playsinline></video>
+                            </div>
+
+                            <div class="animation-container">
+                                <div id="hand" class="hand">🖐️</div>
+                                <div class="plate">
+                                    <div id="foodImage" class="food-img"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="my-progress">
+                            <div class="progress-info">
+                                <span>My Food:</span>
+                                <span id="myPercent">100%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div id="myBar" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="resultScreen" class="hidden result-overlay">
+                        <h1 id="resultTitle"></h1>
+                        <p id="resultMsg"></p>
+                        <button onclick="window.location.href='/'" class="btn-primary">Play Again</button>
+                    </div>
+                </div>
+                <% } %>
+    </div>
+
+    <% if (!locals.error) { %>
+        <script src="/socket.io/socket.io.js"></script>
+        <!-- MediaPipe -->
+        <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils"></script>
+        <script src="/js/game.js"></script>
+        <script>
+            const roomId = "<%= roomId %>";
+            initGame(roomId);
+        </script>
+        <% } %>
+</body>
+
+</html>

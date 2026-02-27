@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EAT BATTLE – Real Mouth Challenge</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body class="home-page">
+    <div class="container">
+        <header>
+            <h1 class="glow-text">EAT BATTLE</h1>
+            <p class="subtitle">Real Mouth Challenge</p>
+        </header>
+
+        <main>
+            <div class="hero-image">
+                <div class="emoji-float">🍕</div>
+                <div class="emoji-float delay-1">🍔</div>
+                <div class="emoji-float delay-2">🍩</div>
+            </div>
+
+            <div class="actions">
+                <button id="startMatch" class="btn-primary">Start Friend Match</button>
+            </div>
+        </main>
+
+        <footer>
+            <p>Ready to eat?</p>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('startMatch').addEventListener('click', () => {
+            window.location.href = '/invite';
+        });
+    </script>
+</body>
+</html>
